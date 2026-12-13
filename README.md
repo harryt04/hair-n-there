@@ -16,7 +16,7 @@ The site welcomes **house-call inquiries** for follow-up by Elisabeth. When conf
 - A simple three-stage inquiry: service counts, visit preferences and address, then name and phone and/or email. `/quote` redirects to `/contact`.
 - Internal catalog, package, minimum, and travel rules retained for planning. Travel and neighborhood-day reductions are discussed individually; published bundles use the shared catalog.
 - Validated inquiries with acknowledged Discord delivery and updated Terms/Privacy; appointment-only phone contact preferences recorded separately from legacy automated SMS consent.
-- PostHog page visits, broad conversion events, and web-vitals reporting, plus metadata, sitemap, robots instructions, and social/browser icons.
+- Vercel Web Analytics for page views and Speed Insights for web vitals, plus metadata, sitemap, robots instructions, and social/browser icons.
 - Installable PWA with a home-screen suggestion, Android maskable icon, and a lightweight offline information page.
 
 ## Run it locally
@@ -52,7 +52,6 @@ Copy the variable names from `.env.example`. In Coolify, set them in the applica
 
 | Variable                                                | Purpose                                                                                                           |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_POSTHOG_KEY`                               | Optional public project token for a dedicated HairnThere PostHog Cloud US project. Without it analytics stay off. |
 | `DISCORD_CONTACT_WEBHOOK_URL`                           | Server-only destination for production/local inquiries.                                                           |
 | `DISCORD_PREVIEW_WEBHOOK_URL`                           | Separate preview destination. Previews never use the production webhook.                                          |
 | `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` | Optional shared request limiting. Configure the pair together.                                                    |
@@ -76,8 +75,8 @@ Public environment values are embedded at build time, so rebuild and redeploy af
 
 | Environment     | Build-time values                                                                                             | Runtime values                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Production      | `NEXT_PUBLIC_VERCEL_ENV=production`, optional `NEXT_PUBLIC_POSTHOG_KEY`; `VERCEL_ENV=production` for metadata | `VERCEL_ENV=production`, `DISCORD_CONTACT_WEBHOOK_URL`                                 |
-| Preview/staging | `NEXT_PUBLIC_VERCEL_ENV=preview`, `VERCEL_ENV=preview`; leave the PostHog token unset                         | `VERCEL_ENV=preview`, `DISCORD_PREVIEW_WEBHOOK_URL`                                    |
+| Production      | `NEXT_PUBLIC_VERCEL_ENV=production`; `VERCEL_ENV=production` for metadata | `VERCEL_ENV=production`, `DISCORD_CONTACT_WEBHOOK_URL`                                 |
+| Preview/staging | `NEXT_PUBLIC_VERCEL_ENV=preview`, `VERCEL_ENV=preview`                         | `VERCEL_ENV=preview`, `DISCORD_PREVIEW_WEBHOOK_URL`                                    |
 | Local           | Leave analytics variables unset                                                                               | Use a development Discord destination, never a production webhook for sample inquiries |
 
 Set `VERCEL_ENV` at both build time and runtime: it controls preview indexing and webhook selection. An unset or incorrect preview marker can select the production webhook. Keep production secrets out of preview applications entirely. Do not set `VERCEL`: the rate limiter must use the normal proxy-header path on Coolify. The legacy names are compatibility settings, not a Vercel hosting dependency.
@@ -92,7 +91,7 @@ HairnThere deploys through Coolify from `harryt04/hair-n-there`, with `main` as 
 2. Configure the build/runtime variables above in Coolify. Keep webhook and Redis credentials server-only. Rebuild when public variables change. Confirm the build environment can download the fonts used by `next/font`.
 3. For a shareable staging build, configure a separate Coolify application/branch and domain with isolated preview variables. Branch pushes do not inherently create previews. Verify noindex metadata and robots behavior; restrict staging access at the proxy where appropriate.
 4. Verify layouts, keyboard navigation, themes, reduced motion, all three inquiry stages, field errors, and delivery to the preview destination. House-call inquiries are authorized; other settings remain gated.
-5. Configure the production domain `hairnthere.com`, HTTPS, and the `www` redirect through the hosting proxy and DNS provider. Verify canonical URLs, inquiry delivery, and PostHog collection on production.
+5. Configure the production domain `hairnthere.com`, HTTPS, and the `www` redirect through the hosting proxy and DNS provider. Verify canonical URLs, inquiry delivery, page views, and web vitals in production.
 
 For rollback, use Coolify’s **Rollback** view to select a retained working image. Availability depends on image retention; current environment/runtime settings must remain compatible with that image. If no usable image remains, revert the faulty commit on `main` and deploy the corrected revision. Reconcile `main` after any image rollback so the next push preserves the fix. Separate deployment actions, infrastructure changes, and paid-service activation require authorization.
 
@@ -100,15 +99,9 @@ References: [Coolify environment variables](https://coolify.io/docs/applications
 
 ## Analytics and performance
 
-PostHog Cloud US receives browser analytics through same-origin `/ingest` rewrites. Coolify hosts the website; PostHog itself remains on PostHog Cloud. No separate PostHog host variable is required. Proxied analytics requests use the application server’s resources and network bandwidth.
+The root layout loads Vercel Web Analytics and Speed Insights only when `NEXT_PUBLIC_VERCEL_ENV=production`. Enable Web Analytics in Vercel. Free Speed Insights starts with the package. Both integrations strip query strings and fragments from page URLs. The app sends no custom events or form data.
 
-The integration records pageviews, `instagram_clicked`, `inquiry_started` on the first form interaction, and `inquiry_submitted` only after the server confirms delivery. Events contain broad action names, not inquiry contents. URL query strings, fragments, and attribution data are removed before transmission. Names, phone numbers, email addresses, visit addresses, family-member labels, consent records, private origins, and the decorative cinema assignment are excluded. Automatic interaction capture, session replay, automatic exception capture, and identified person profiles are disabled.
-
-Analytics identifiers are kept only in memory, without analytics cookies or local-storage persistence. Reloading creates a new anonymous identifier, so returning-visitor and cross-load funnel counts are limited. Approximate location and device/browser information may still be processed by PostHog. Blocking analytics or leaving its token unset must not prevent navigation or inquiry delivery.
-
-Web-vitals collection covers FCP, LCP, INP, and CLS without sampling; TTFB is reported separately as a `web_vital` event. Not every browser visit produces every metric. Use PostHog’s web-vitals dashboard for performance and a small conversion dashboard for pageviews → inquiry starts → confirmed submissions, plus Instagram clicks. Dashboard creation and production data verification remain operator setup steps; configuration in the repository alone does not demonstrate live collection.
-
-Before release, manually check one pageview per initial load/navigation, the three conversion events, metrics after interaction/page exit, query/referrer sanitization, no analytics cookies or local-storage entries, and no collection in local/preview environments. Confirm inquiry error and success paths still work when analytics requests are blocked. Preserve the local `pnpm lint`, `pnpm typecheck`, and `pnpm build` checks; no automated test suite is added.
+After a production release, check page views and web vitals in Vercel. Verify that previews send no analytics and that blocking analytics does not affect inquiries.
 
 ## Digital business card
 

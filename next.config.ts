@@ -6,24 +6,10 @@ const nextConfig: NextConfig = {
     qualities: [60, 75],
     imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
   },
-  async rewrites() {
-    return [
-      {
-        source: "/ingest/static/:path*",
-        destination: "https://us-assets.i.posthog.com/static/:path*",
-      },
-      {
-        source: "/ingest/:path*",
-        destination: "https://us.i.posthog.com/:path*",
-      },
-    ];
-  },
-  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       {
         source: "/:path*",
-        // Also protect beacon and SDK asset requests forwarded by /ingest.
         headers: [{ key: "Referrer-Policy", value: "strict-origin" }],
       },
       {

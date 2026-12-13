@@ -16,7 +16,6 @@ import { availability } from "@/data/availability";
 import { business, phoneContactConsentText } from "@/data/business";
 import type { InquiryInput } from "@/lib/inquiry-validation";
 import type { VisitType } from "@/lib/quote-types";
-import { trackEvent } from "@/components/site/telemetry";
 
 const stages = ["Your people", "Your visit", "Stay in touch"];
 const stageFields = [
@@ -86,7 +85,6 @@ export function ContactForm({
   const [success, setSuccess] = useState("");
   const sending = useRef(false);
   const validationPending = useRef(false);
-  const inquiryStarted = useRef(false);
   const stageRef = useRef<HTMLHeadingElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -97,17 +95,6 @@ export function ContactForm({
       ? "appointment_request"
       : "consultation";
 
-  function startInquiry(event: FormEvent<HTMLFormElement>) {
-    if (
-      event.target instanceof HTMLInputElement &&
-      event.target.name === "website"
-    )
-      return;
-    if (!inquiryStarted.current) {
-      inquiryStarted.current = true;
-      trackEvent("inquiry_started");
-    }
-  }
   function update(field: keyof typeof values, value: string) {
     if (field === "haircutCount" || field === "colorCount") setSlot(null);
     setValues((current) => ({ ...current, [field]: value }));
@@ -270,7 +257,6 @@ export function ContactForm({
           ? result.message
           : "I’ll be in touch to talk through your plans.",
       );
-      trackEvent("inquiry_submitted");
       requestAnimationFrame(() => successRef.current?.focus());
     } catch {
       showErrors(
@@ -396,7 +382,6 @@ export function ContactForm({
       className={`min-w-0 rounded-xl border border-border bg-card p-5 sm:p-8 ${step === 1 && slot ? "mb-24 sm:mb-0" : ""}`}
     >
       <form
-        onChange={startInquiry}
         onSubmit={submit}
         noValidate
         aria-label="House-call or service inquiry"

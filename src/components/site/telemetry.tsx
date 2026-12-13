@@ -1,11 +1,19 @@
 "use client";
 
-import { useReportWebVitals } from "next/web-vitals";
-import { reportTimeToFirstByte } from "@/lib/analytics";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
-export { trackEvent } from "@/lib/analytics";
+function stripQueryAndFragment<T extends { url: string }>(event: T): T {
+  return { ...event, url: event.url.split(/[?#]/, 1)[0] };
+}
 
 export function Telemetry() {
-  useReportWebVitals(reportTimeToFirstByte);
-  return null;
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV !== "production") return null;
+
+  return (
+    <>
+      <Analytics beforeSend={stripQueryAndFragment} />
+      <SpeedInsights beforeSend={stripQueryAndFragment} />
+    </>
+  );
 }
