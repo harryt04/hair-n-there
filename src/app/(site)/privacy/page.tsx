@@ -133,27 +133,16 @@ export default function PrivacyPage() {
       </PolicySection>
       <PolicySection title="Website analytics and performance">
         <p>
-          When configured in production, the website uses PostHog Cloud US to
-          understand page visits and website performance. It can process page
-          paths, referral information with query strings and fragments removed,
-          approximate visitor location, browser and device characteristics, and
-          performance measurements. The website server forwards analytics
-          requests to PostHog.
+          In production, we use Vercel Web Analytics to count page visits and
+          Speed Insights to measure page performance. These tools can process
+          page paths, referral information, approximate location, browser and
+          device details, and performance measurements.
         </p>
         <p>
-          We send broad actions, such as beginning an inquiry, a confirmed
-          submission, or clicking Instagram. We do not send inquiry text, names,
-          contact details, exact addresses, family-member labels, or consent
-          records to analytics. Query strings, fragments, and campaign
-          attribution data are removed before analytics are sent. Analytics
-          availability does not determine whether an inquiry can be delivered.
-        </p>
-        <p>
-          We disable automatic interaction recording, session replay, automatic
-          error collection, and identified person profiles. Anonymous analytics
-          identifiers stay only in page memory; we do not store them in
-          analytics cookies or local storage, and they reset on a full reload.
-          Local development and preview deployments do not collect analytics.
+          We remove query strings and fragments from page URLs before sending
+          them. We do not send form entries, contact details, visit addresses,
+          or consent records to these tools. We do not collect analytics on
+          previews or during local development.
         </p>
         <p>
           When connected, our server retrieves public @hairnthere posts from
